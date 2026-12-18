@@ -13,6 +13,7 @@
 //! * The game's tile streamer (omsi-app's `tiles::Streamer`) loads the tiles around the
 //!   camera and the player's bus with what is here.
 
+use crate::attachment_rows::row_spline;
 use glam::{DVec2, DVec3, Mat4, Vec3};
 use hashbrown::{HashMap, HashSet};
 use omsi_geometry::SplineCurve;
@@ -302,7 +303,7 @@ impl MapIndex {
                     part.splines.insert(s.id, IndexedSpline::from_map(s));
                 }
                 for a in &tile.spline_attachments {
-                    let Some(s) = tile.splines.get(a.spline_index.max(0) as usize) else {
+                    let Some(s) = row_spline(a, &tile.splines).map(|si| &tile.splines[si]) else {
                         continue;
                     };
                     match a.repeater {
@@ -919,10 +920,9 @@ fn tile_chain_offset(splines: &[MapSpline], si: usize) -> f64 {
 /// -5.5 (lateral 0) and start -1.5 (lateral -6) are not drawn by it, and neither is a start
 /// of +5 on a spline 27 m into its chain, while start +37.5 with lateral 0 is.
 pub fn row_starts_before_its_spline(att: &SplineAttachment, splines: &[MapSpline]) -> bool {
-    let si = att.spline_index.max(0) as usize;
-    if si >= splines.len() || splines[si].deleted {
+    let Some(si) = row_spline(att, splines).filter(|&si| !splines[si].deleted) else {
         return false;
-    }
+    };
     att.offset[2] - tile_chain_offset(splines, si) < -1e-6
 }
 
@@ -1069,10 +1069,10 @@ pub fn tile_row_objects(
     origin: DVec2,
     index: Option<&MapIndex>,
 ) -> Vec<(usize, RowObject)> {
-    let si = att.spline_index.max(0) as usize;
-    let Some(own) = splines.get(si).filter(|s| !s.deleted) else {
+    let Some(si) = row_spline(att, splines).filter(|&si| !splines[si].deleted) else {
         return Vec::new();
     };
+    let own = &splines[si];
     let Some(start) = row_start(att, own, index) else {
         return Vec::new();
     };

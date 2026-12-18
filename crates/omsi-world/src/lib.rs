@@ -3,5 +3,6 @@
 //! `[splineAttachement]` rows go (`map_index`). The game's world opens and draws the tiles
 //! with what is decided here.
 
+mod attachment_rows;
 pub mod map_index;
 pub mod stop_numbers;

@@ -258,6 +258,8 @@ How a row is placed:
   as they lie in its tile. Where the chain enters another tile, a repeater there carries on.
 - This reproduces 177 of the 180 checkable repeater indices of Berlin-Spandau and puts buffer
   stops a few metres before the ends of their tracks.
+- If the spline index is -1 or too high for the tile, no such spline exists and the row is not
+  placed.
 
 ### Chrono (timetable changes)
 
